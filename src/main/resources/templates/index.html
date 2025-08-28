@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Security Utility</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h3><i class="fas fa-shield-alt me-2"></i>PDF Security Utility</h3>
+                        <p class="mb-0">Encrypt or decrypt PDF files with password protection</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Error Alert -->
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        
+                        <!-- Upload Form -->
+                        <form th:action="@{/process}" method="post" enctype="multipart/form-data" id="uploadForm">
+                            
+                            <!-- Operation Selection -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="fas fa-cogs me-2 text-info"></i>Choose Operation
+                                </label>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-check form-check-custom">
+                                            <input class="form-check-input" type="radio" name="operation" id="decrypt" value="decrypt" checked>
+                                            <label class="form-check-label" for="decrypt">
+                                                <i class="fas fa-unlock text-success me-1"></i>
+                                                <strong>Decrypt PDF</strong><br>
+                                                <small class="text-muted">Remove password protection</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-check form-check-custom">
+                                            <input class="form-check-input" type="radio" name="operation" id="encrypt" value="encrypt">
+                                            <label class="form-check-label" for="encrypt">
+                                                <i class="fas fa-lock text-warning me-1"></i>
+                                                <strong>Encrypt PDF</strong><br>
+                                                <small class="text-muted">Add password protection</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="file" class="form-label">
+                                    <i class="fas fa-file-pdf me-2 text-danger"></i>Select PDF File
+                                </label>
+                                <input type="file" 
+                                       class="form-control" 
+                                       id="file" 
+                                       name="file" 
+                                       accept=".pdf,application/pdf" 
+                                       required>
+                                <div class="form-text">Maximum file size: 50MB</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-key me-2 text-warning"></i><span id="passwordLabel">Current PDF Password</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password" 
+                                           placeholder="Enter the password" 
+                                           required>
+                                    <button type="button" 
+                                            class="btn btn-outline-secondary" 
+                                            onclick="togglePasswordVisibility()">
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text" id="passwordHelp">
+                                    <span id="decryptHelp">Enter the current password to decrypt the PDF</span>
+                                    <span id="encryptHelp" style="display: none;">Enter a new password to protect the PDF</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <i class="fas fa-unlock me-2" id="submitIcon"></i><span id="submitText">Decrypt PDF</span>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Info Section -->
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6><i class="fas fa-info-circle me-2 text-info"></i>Information</h6>
+                            <ul class="mb-0 small">
+                                <li>Only PDF files are supported</li>
+                                <li>Maximum file size is 50MB</li>
+                                <li>Processed files will be automatically downloaded</li>
+                                <li>Your passwords are not stored or logged</li>
+                                <li><strong>Decrypt:</strong> Removes password protection from encrypted PDFs</li>
+                                <li><strong>Encrypt:</strong> Adds password protection to unprotected PDFs</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer text-center text-muted">
+                        <small>
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Secure PDF processing powered by Apache PDFBox
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+        
+        // Handle operation change
+        document.querySelectorAll('input[name="operation"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                const isDecrypt = this.value === 'decrypt';
+                const passwordLabel = document.getElementById('passwordLabel');
+                const submitIcon = document.getElementById('submitIcon');
+                const submitText = document.getElementById('submitText');
+                const decryptHelp = document.getElementById('decryptHelp');
+                const encryptHelp = document.getElementById('encryptHelp');
+                const passwordInput = document.getElementById('password');
+                
+                if (isDecrypt) {
+                    passwordLabel.textContent = 'Current PDF Password';
+                    submitIcon.className = 'fas fa-unlock me-2';
+                    submitText.textContent = 'Decrypt PDF';
+                    decryptHelp.style.display = '';
+                    encryptHelp.style.display = 'none';
+                    passwordInput.placeholder = 'Enter the current password';
+                } else {
+                    passwordLabel.textContent = 'New Password';
+                    submitIcon.className = 'fas fa-lock me-2';
+                    submitText.textContent = 'Encrypt PDF';
+                    decryptHelp.style.display = 'none';
+                    encryptHelp.style.display = '';
+                    passwordInput.placeholder = 'Enter a new password';
+                }
+            });
+        });
+        
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            submitBtn.disabled = true;
+        });
+        
+        // File validation
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.type !== 'application/pdf') {
+                    alert('Please select a PDF file.');
+                    e.target.value = '';
+                    return;
+                }
+                
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('File size must be less than 50MB.');
+                    e.target.value = '';
+                    return;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
