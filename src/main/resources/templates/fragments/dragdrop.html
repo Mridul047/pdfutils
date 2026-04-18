@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="dragdrop">
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const fileInput = document.querySelector('input[type="file"]');
+  if (!fileInput) return;
+
+  // Wrap the file input in a drop zone
+  const wrapper = document.createElement('div');
+  wrapper.className = 'drop-zone-wrapper';
+  fileInput.parentNode.insertBefore(wrapper, fileInput);
+  wrapper.appendChild(fileInput);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'drop-overlay';
+  overlay.innerHTML = '<span><i class="fas fa-cloud-upload-alt me-2"></i>Drop PDF here</span>';
+  wrapper.appendChild(overlay);
+
+  // Drag events on the whole page
+  document.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    overlay.classList.add('active');
+  });
+  document.addEventListener('dragleave', function (e) {
+    if (e.relatedTarget === null) overlay.classList.remove('active');
+  });
+  document.addEventListener('drop', function (e) {
+    e.preventDefault();
+    overlay.classList.remove('active');
+    const dt = e.dataTransfer;
+    if (!dt || dt.files.length === 0) return;
+    try {
+      fileInput.files = dt.files;
+    } catch (err) {
+      // Some browsers restrict DataTransfer assignment on multi-file inputs
+    }
+    fileInput.dispatchEvent(new Event('change'));
+  });
+
+  // Thumbnail preview on file select
+  const preview = document.getElementById('thumbnail-preview');
+  if (preview) {
+    fileInput.addEventListener('change', function () {
+      const firstFile = this.files[0];
+      if (!firstFile || firstFile.type !== 'application/pdf') return;
+      const formData = new FormData();
+      formData.append('file', firstFile);
+      fetch('/thumbnail', { method: 'POST', body: formData })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.image) {
+            preview.src = 'data:image/png;base64,' + data.image;
+            preview.style.display = 'block';
+          }
+        })
+        .catch(function () {});
+    });
+  }
+});
+</script>
+</div>
+</body>
+</html>
