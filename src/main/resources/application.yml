@@ -22,6 +22,8 @@ app:
     encryption:
       key-length: 128
     timestamp-pattern: yyyyMMdd_HHmmss
+    merge:
+      max-files: 10
 
 # Logging configuration
 logging:
