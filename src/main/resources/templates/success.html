@@ -3,87 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF Processing Success</title>
+    <title>Success — PDF Utils</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-    <div class="container mt-5">
+<body style="--page-accent: #16A34A">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container page-wrapper">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
-                <div class="card shadow">
-                    <div class="card-header bg-success text-white text-center">
-                        <h3><i class="fas fa-check-circle me-2"></i>Operation Successful!</h3>
-                        <p class="mb-0" th:if="${operation == 'decrypt'}">Your PDF has been successfully decrypted</p>
-                        <p class="mb-0" th:if="${operation == 'encrypt'}">Your PDF has been successfully encrypted</p>
+                <div class="tool-card">
+                    <div class="tool-card-header">
+                        <div class="page-icon"><i class="fas fa-check"></i></div>
+                        <h2>Done!</h2>
+                        <p th:text="${success}"></p>
                     </div>
-                    
-                    <div class="card-body">
-                        <!-- Success Alert -->
-                        <div class="alert alert-success" role="alert">
-                            <i class="fas fa-check-circle me-2"></i>
-                            <span th:text="${success}"></span>
-                        </div>
-                        
-                        <!-- File Information -->
-                        <div class="row mb-4">
-                            <div class="col-12">
-                                <h5><i class="fas fa-info-circle me-2 text-info"></i>File Details</h5>
-                                <div class="card bg-light">
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col-sm-4"><strong>Original File:</strong></div>
-                                            <div class="col-sm-8">
-                                                <i class="fas fa-file-pdf text-danger me-1"></i>
-                                                <span th:text="${originalFileName}"></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-2">
-                                            <div class="col-sm-4"><strong>Processed File:</strong></div>
-                                            <div class="col-sm-8">
-                                                <i class="fas fa-file-pdf text-success me-1"></i>
-                                                <span th:text="${processedFileName}"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+
+                    <div class="tool-card-body">
+                        <div class="file-detail mb-4">
+                            <div class="file-detail-row">
+                                <span class="file-detail-label">Original file</span>
+                                <span>
+                                    <i class="fas fa-file-pdf me-1" style="color:#DC2626"></i>
+                                    <span th:text="${originalFileName}"></span>
+                                </span>
+                            </div>
+                            <div class="file-detail-row">
+                                <span class="file-detail-label">Processed file</span>
+                                <span>
+                                    <i class="fas fa-file-pdf me-1" style="color:#16A34A"></i>
+                                    <span th:text="${processedFileName}"></span>
+                                </span>
                             </div>
                         </div>
-                        
-                        <!-- Action Buttons -->
+
                         <div class="d-grid gap-2">
-                            <a th:href="@{'/download/' + ${processedFileName}}" class="btn btn-success btn-lg" download>
-                                <i class="fas fa-download me-2"></i>Download <span th:text="${operation == 'encrypt' ? 'Encrypted' : 'Decrypted'}"></span> PDF
+                            <a th:href="@{'/download/' + ${processedFileName}}"
+                               class="btn-tool btn-tool-primary btn-tool-lg" download>
+                                <i class="fas fa-download"></i>Download File
                             </a>
-                            <a th:href="@{/}" class="btn btn-primary btn-lg">
-                                <i class="fas fa-upload me-2"></i>Process Another PDF
+                            <a th:href="@{/}" class="btn-tool btn-tool-secondary btn-tool-lg">
+                                <i class="fas fa-arrow-left"></i>Process Another File
                             </a>
                         </div>
-                        
-                        <!-- Instructions -->
-                        <div class="mt-4 p-3 bg-light rounded">
-                            <h6><i class="fas fa-lightbulb me-2 text-warning"></i>Next Steps</h6>
-                            <ul class="mb-0 small" th:if="${operation == 'decrypt'}">
-                                <li>The decrypted PDF file is now available without password protection</li>
-                                <li>Your file will be downloaded automatically to your default downloads folder</li>
+
+                        <div class="info-box">
+                            <div class="info-box-title">Next Steps</div>
+                            <ul>
+                                <li>Your file download will start automatically</li>
+                                <li>The download link is single-use — the file is deleted after download</li>
                                 <li>The original uploaded file was not modified</li>
-                                <li>You can safely delete the decrypted file when no longer needed</li>
-                            </ul>
-                            <ul class="mb-0 small" th:if="${operation == 'encrypt'}">
-                                <li>The encrypted PDF file is now password protected</li>
-                                <li>Your file will be downloaded automatically to your default downloads folder</li>
-                                <li>The original uploaded file was not modified</li>
-                                <li>Remember to keep your password safe - it cannot be recovered if lost</li>
                             </ul>
                         </div>
                     </div>
-                    
-                    <div class="card-footer text-center text-muted">
-                        <small>
-                            <i class="fas fa-clock me-1"></i>
-                            Processed on <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></span>
-                        </small>
+
+                    <div class="tool-card-footer">
+                        <i class="fas fa-lock me-1"></i>Powered by Apache PDFBox
                     </div>
                 </div>
             </div>
@@ -92,63 +69,19 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:inline="javascript">
-        // Automatically download the processed file when page loads
         document.addEventListener('DOMContentLoaded', function() {
             const processedFileName = /*[[${processedFileName}]]*/ '';
             if (processedFileName) {
-                // Automatically trigger download
                 setTimeout(function() {
-                    const downloadUrl = '/download/' + encodeURIComponent(processedFileName);
                     const link = document.createElement('a');
-                    link.href = downloadUrl;
+                    link.href = '/download/' + encodeURIComponent(processedFileName);
                     link.download = processedFileName;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    
-                    // Show notification
-                    showDownloadNotification();
-                }, 1000); // Small delay to let the page fully load
+                }, 800);
             }
         });
-        
-        function showDownloadNotification() {
-            // Create a toast notification
-            const toastHtml = `
-                <div class="toast-container position-fixed top-0 end-0 p-3">
-                    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                        <div class="toast-header bg-success text-white">
-                            <i class="fas fa-download me-2"></i>
-                            <strong class="me-auto">Download Started</strong>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
-                        </div>
-                        <div class="toast-body">
-                            Your processed PDF file download has started automatically.
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.insertAdjacentHTML('beforeend', toastHtml);
-            
-            // Auto-hide toast after 5 seconds
-            setTimeout(function() {
-                const toast = document.querySelector('.toast');
-                if (toast) {
-                    toast.classList.remove('show');
-                    setTimeout(() => toast.parentElement.remove(), 300);
-                }
-            }, 5000);
-        }
-        
-        
-        // Auto-hide alerts after 10 seconds
-        setTimeout(function() {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                const bsAlert = new bootstrap.Alert(alert);
-                // Don't auto-hide success alerts as they contain important info
-            });
-        }, 10000);
     </script>
 </body>
 </html>

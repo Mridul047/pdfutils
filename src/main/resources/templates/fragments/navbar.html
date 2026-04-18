@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            PDF<span class="brand-accent">utils</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}"
+                       th:classappend="${activePage == 'home'} ? 'active' : ''">
+                        <i class="fas fa-shield-alt me-1"></i>Encrypt / Decrypt
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/info}"
+                       th:classappend="${activePage == 'info'} ? 'active' : ''">
+                        <i class="fas fa-info-circle me-1"></i>Info
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/merge}"
+                       th:classappend="${activePage == 'merge'} ? 'active' : ''">
+                        <i class="fas fa-object-group me-1"></i>Merge
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/split}"
+                       th:classappend="${activePage == 'split'} ? 'active' : ''">
+                        <i class="fas fa-cut me-1"></i>Split
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
