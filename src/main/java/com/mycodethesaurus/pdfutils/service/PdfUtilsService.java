@@ -187,7 +187,9 @@ public class PdfUtilsService {
   /** Generate unique filename with timestamp */
   private String generateFileName(String originalFileName, String operation) {
     String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern(timestampPattern));
-    String fileNameWithoutExt = originalFileName.substring(0, originalFileName.lastIndexOf('.'));
+    String safeName = Paths.get(originalFileName).getFileName().toString();
+    int dotIdx = safeName.lastIndexOf('.');
+    String fileNameWithoutExt = dotIdx > 0 ? safeName.substring(0, dotIdx) : safeName;
     return fileNameWithoutExt + "_" + operation + "ed_" + timestamp + ".pdf";
   }
 

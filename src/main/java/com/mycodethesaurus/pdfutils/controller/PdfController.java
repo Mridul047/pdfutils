@@ -5,8 +5,6 @@ import com.mycodethesaurus.pdfutils.exception.PdfProcessingException;
 import com.mycodethesaurus.pdfutils.service.PdfUtilsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -15,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -29,6 +28,7 @@ public class PdfController {
   @GetMapping("/")
   public String showUploadForm(Model model) {
     log.info("Displaying PDF upload form");
+    model.addAttribute("activePage", "home");
     return "index";
   }
 
@@ -178,27 +178,38 @@ public class PdfController {
     }
   }
 
-  /** Download processed PDF file */
+  /** Download processed PDF or ZIP file — deletes the file after serving */
   @GetMapping("/download/{filename}")
-  public ResponseEntity<Resource> downloadFile(@PathVariable String filename) {
+  public ResponseEntity<byte[]> downloadFile(@PathVariable String filename) {
     try {
       log.info("Download request for file: {}", filename);
 
-      // Construct the file path
-      Path filePath = Paths.get(pdfUtilsService.getDownloadsPath()).resolve(filename);
-      Resource resource = new UrlResource(filePath.toUri());
+      Path downloadDir = Paths.get(pdfUtilsService.getDownloadsPath()).normalize();
+      Path filePath = downloadDir.resolve(filename).normalize();
+      if (!filePath.startsWith(downloadDir)) {
+        log.warn("Path traversal attempt detected for filename: {}", filename);
+        return ResponseEntity.badRequest().build();
+      }
 
-      if (resource.exists() && resource.isReadable()) {
-        log.info("File found and readable: {}", filename);
-
-        return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-            .header(HttpHeaders.CONTENT_TYPE, "application/pdf")
-            .body(resource);
-      } else {
+      if (!Files.exists(filePath) || !Files.isReadable(filePath)) {
         log.error("File not found or not readable: {}", filename);
         return ResponseEntity.notFound().build();
       }
+
+      byte[] content = Files.readAllBytes(filePath);
+      try {
+        Files.deleteIfExists(filePath);
+        log.info("File served and deleted: {}", filename);
+      } catch (Exception e) {
+        log.warn("Could not delete file after serving: {}", filename);
+      }
+
+      String contentType = filename.endsWith(".zip") ? "application/zip" : "application/pdf";
+
+      return ResponseEntity.ok()
+          .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+          .header(HttpHeaders.CONTENT_TYPE, contentType)
+          .body(content);
 
     } catch (Exception e) {
       log.error("Error downloading file {}: {}", filename, e.getMessage());
